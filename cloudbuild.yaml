@@ -2,7 +2,7 @@ substitutions:
   _SERVICE_NAME: pyflaskapp
   _REGION: us-central1
   _REPO: python-app
-  _IMAGE: us-central1-docker.pkg.dev/cicd-490707/$_REPO/python-app:$COMMIT_SHA
+  _IMAGE: us-central1-docker.pkg.dev/cicd-490707/$_REPO/python-app
 
 steps:
 
@@ -11,7 +11,7 @@ steps:
   args:
     - 'build'
     - '-t'
-    - '$_IMAGE:$COMMIT_SHA's
+    - '$_IMAGE:$COMMIT_SHA'
     - '.'
 
 # 🔹 Step 2: Push Image
