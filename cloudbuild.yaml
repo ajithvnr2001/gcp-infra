@@ -1,0 +1,50 @@
+substitutions:
+  _SERVICE_NAME: pyflaskapp
+  _REGION: us-central1
+  _REPO: python-app
+  _IMAGE: us-central1-docker.pkg.dev/cicd-490707/$_REPO/python-app
+
+steps:
+
+# 🔹 Step 1: Build Image
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'build'
+    - '-t'
+    - '$_IMAGE:$COMMIT_SHA'
+    - '.'
+
+# 🔹 Step 2: Push Image
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'push'
+    - '$_IMAGE:$COMMIT_SHA'
+
+# 🔹 Step 3: Deploy to Cloud Run (DEV)
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+    - 'run'
+    - 'deploy'
+    - '$_SERVICE_NAME-dev'
+    - '--image'
+    - '$_IMAGE:$COMMIT_SHA'
+    - '--region'
+    - '$_REGION'
+    - '--allow-unauthenticated'
+
+# 🔹 Step 4: Deploy to Cloud Run (PROD)
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+    - 'run'
+    - 'deploy'
+    - '$_SERVICE_NAME-prod'
+    - '--image'
+    - '$_IMAGE:$COMMIT_SHA'
+    - '--region'
+    - '$_REGION'
+    - '--allow-unauthenticated'
+
+images:
+- '$_IMAGE:$COMMIT_SHA'
